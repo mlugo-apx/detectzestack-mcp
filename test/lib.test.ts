@@ -114,3 +114,20 @@ test("Smithery config accepts a direct key without requiring a RapidAPI key", ()
   assert.doesNotMatch(y, /required:\s*\n\s*-\s*rapidApiKey/);
   assert.match(y, /directApiKey/);
 });
+
+// DetectZeStack API 2026-12-07: two new free-plan 429s. Don't call them a
+// monthly quota; say when they reset.
+test("daily free limit 429 is described as daily, not monthly", () => {
+  const msg = handleError(new ApiError("daily free limit reached", 429, "https://detectzestack.com/pricing?src=cap"), resolveProvider(DIRECT));
+  assert.match(msg, /10 fresh scans per UTC day/);
+  assert.match(msg, /midnight UTC/);
+  assert.doesNotMatch(msg, /monthly request quota/);
+  assert.match(msg, /https:\/\/detectzestack\.com\/pricing\?src=cap/);
+});
+
+test("shared free limit 429 explains the shared allowance", () => {
+  const msg = handleError(new ApiError("shared free limit reached", 429), resolveProvider(RAPID));
+  assert.match(msg, /same network address/);
+  assert.doesNotMatch(msg, /monthly request quota/);
+  assert.match(msg, /rapidapi\.com\/mlugoapx\/api\/detectzestack\/pricing/);
+});

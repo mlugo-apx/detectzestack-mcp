@@ -1,7 +1,7 @@
 // Testable core of the DetectZeStack MCP server (extracted in 1.1.0).
 // Tests: test/lib.test.ts
 
-export const VERSION = "1.1.1";
+export const VERSION = "1.1.2";
 export const USER_AGENT = `detectzestack-mcp/${VERSION}`;
 
 export interface ProviderConfig {
@@ -90,8 +90,15 @@ export function handleError(error: unknown, provider: ProviderConfig): string {
   const status = error instanceof ApiError ? error.status : 0;
   const serverUpgrade = error instanceof ApiError ? error.upgradeUrl : undefined;
 
+  const upgrade = serverUpgrade || upgradeUrlFor(provider);
+  if (msg.includes("daily free limit reached")) {
+    return `Daily free limit reached. The free plan allows 10 fresh scans per UTC day from one network address, shared by every free account on it (cached results don't count). It resets at midnight UTC. Paid plans have no daily limit: ${upgrade}`;
+  }
+  if (msg.includes("shared free limit reached")) {
+    return `Shared free limit reached. Several free accounts are calling from the same network address, so they share one free allowance (10 fresh scans a day, 100 a month). Paid plans are not affected: ${upgrade}`;
+  }
   if (status === 429 || msg.includes("rate limit") || msg.includes("429")) {
-    return `Rate limit exceeded. Your plan's monthly request quota has been reached. Upgrade at ${serverUpgrade || upgradeUrlFor(provider)}`;
+    return `Rate limit exceeded. Your plan's monthly request quota has been reached. Upgrade at ${upgrade}`;
   }
   if (status === 401 || msg.includes("unauthorized") || msg.includes("401")) {
     return `Authentication failed. Check that your API key environment variable is set correctly.\n\nSupported providers:\n${providerList()}`;
