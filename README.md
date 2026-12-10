@@ -63,7 +63,7 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 ### Get Your API Key
 
 Either:
-- **Direct:** sign up at [detectzestack.com/signup](https://detectzestack.com/signup) (free tier: 100 requests/month) and set `DETECTZESTACK_API_KEY`, or
+- **Direct:** sign up at [detectzestack.com/signup](https://detectzestack.com/signup) (free tier: 100 requests/month, up to 10 fresh scans a day per network address) and set `DETECTZESTACK_API_KEY`, or
 - **RapidAPI:** subscribe at [DetectZeStack on RapidAPI](https://rapidapi.com/mlugoapx/api/detectzestack) and set `RAPIDAPI_KEY`.
 
 ### Alternative API Providers
@@ -137,6 +137,8 @@ Once configured, ask your AI agent:
 | Pro | 1,000 | $9/mo |
 | Ultra | 10,000 | $29/mo |
 | Mega | 50,000 | $79/mo |
+
+Free plan: up to 10 fresh scans per UTC day from one network address, shared by every free account on it (cached results don't count). Paid plans have no daily limit.
 
 [View pricing](https://detectzestack.com/pricing) (same plans on [RapidAPI](https://rapidapi.com/mlugoapx/api/detectzestack/pricing))
 
